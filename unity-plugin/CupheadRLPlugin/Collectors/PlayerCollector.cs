@@ -1,95 +1,60 @@
-using System.Security.Permissions;
-using BepInEx;
 using BepInEx.Logging;
 using CupheadRLPlugin.Models.PlayerState;
-using UnityEngine;
 
 namespace CupheadRLPlugin.Collectors.PlayerCollector
 {
     public class PlayerCollector
     {
-        private AbstractPlayerController? _playerController;
-        private LevelPlayerMotor? _levelPlayerMotor;
-        private int HP;
-        public bool Ready => _playerController != null && _levelPlayerMotor != null;
+        private LevelPlayerController? _player;
         private readonly ManualLogSource _logger;
+
+        // Unity's overloaded == also catches destroyed objects left over from a previous scene.
+        public bool Ready => _player != null && _player.motor != null;
 
         public PlayerCollector(ManualLogSource logger)
         {
             _logger = logger;
         }
 
-        void TryGetController()
-        {
-            if (_playerController == null)
-            {
-                _playerController = UnityEngine.Object.FindObjectOfType<AbstractPlayerController>();
-
-                if (_playerController != null)
-                {
-                    var playerStats = _playerController.stats;
-                    playerStats.OnHealthChangedEvent += OnHealthChanged;
-                    _logger.LogInfo("[PlayerCollector] PlayerController found");
-                    _logger.LogInfo("[PlayerCollector] Subscribed OnHealthChangedEvent");   
-                }
-            }
-        }
-
-        void TryGetMotor()
-        {
-            if (_levelPlayerMotor == null)
-            {
-                _levelPlayerMotor = UnityEngine.Object.FindObjectOfType<LevelPlayerMotor>();
-
-                if (_levelPlayerMotor != null)
-                {
-                    _logger.LogInfo("[PlayerCollector] LevelPlayerMotor found");
-                }
-            }
-        }
-
         public void TryInitialize()
         {
-            TryGetController();
-            TryGetMotor();
+            if (Ready) return;
+            _player = PlayerManager.GetPlayer<LevelPlayerController>(PlayerId.PlayerOne);
+            if (Ready) _logger.LogInfo("[PlayerCollector] LevelPlayerController found");
         }
 
         public void Collect(PlayerState state)
         {
             if (!Ready) return;
 
-            state.HP = HP;
-            state.PosX = _playerController!.transform.position.x;
-            state.PosY = _playerController!.transform.position.y;
-            state.Dashing = _levelPlayerMotor!.Dashing;
-            state.Grounded = _levelPlayerMotor!.Grounded;
-            state.Locked = _levelPlayerMotor.Locked;
+            var stats = _player!.stats;
+            var motor = _player.motor;
+            var position = _player.transform.position;
+
+            state.HP = stats.Health;
+            state.HPMax = stats.HealthMax;
+            state.Dead = _player.IsDead;
+            state.PosX = position.x;
+            state.PosY = position.y;
+            state.SuperMeter = stats.SuperMeter;
+            state.SuperMeterMax = stats.SuperMeterMax;
+
+            state.Hit = motor.IsHit;
+            state.Dashing = motor.Dashing;
+            state.DashDirection = motor.DashDirection;
+            state.Grounded = motor.Grounded;
+            state.Ducking = motor.Ducking;
+            state.Locked = motor.Locked;
+            state.Parrying = motor.Parrying;
+            state.LookDirectionX = motor.LookDirection.x.Value;
+            state.LookDirectionY = motor.LookDirection.y.Value;
+            state.MoveDirectionX = motor.MoveDirection.x.Value;
+            state.MoveDirectionY = motor.MoveDirection.y.Value;
         }
 
-
-        // TODO: Delete update method
-        public void Update()
+        public void Reset()
         {
-            TryInitialize();
-
-            if (!Ready) return;
-
-            _logger.LogInfo($"[PlayerCollector] grounded: {_levelPlayerMotor!.Grounded}");
-            _logger.LogInfo($"[PlayerCollector] dashing: {_levelPlayerMotor!.Dashing}");
-        }
-
-        void OnHealthChanged(int health, PlayerId playerId)
-        {
-            _logger.LogDebug($"[PlayerCollector] Damage received, Health = {health}, playerId = {playerId}");
-            HP = health;
-        }
-
-        public void OnDestroy()
-        {
-            if(_playerController != null)
-            {
-                _playerController.stats.OnHealthChangedEvent -= OnHealthChanged;
-            }
+            _player = null;
         }
     }
 }

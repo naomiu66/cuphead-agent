@@ -2,3 +2,8 @@
 *obj/
 *.ps1
 global.json
+notebooks/
+data/
+__pycache__/
+*.pyc
+checkpoints/

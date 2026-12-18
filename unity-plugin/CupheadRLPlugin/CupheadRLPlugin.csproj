@@ -7,7 +7,7 @@
 
     <Nullable>enable</Nullable>
 
-    <ImplicitUsings>enable</ImplicitUsings>
+    <ImplicitUsings>disable</ImplicitUsings>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,8 +23,16 @@
       <HintPath>E:\SteamLibrary\steamapps\common\Cuphead\Cuphead_Data\Managed\Assembly-CSharp.dll</HintPath>
     </Reference>
 
+    <Reference Include="Rewired_Core">
+      <HintPath>E:\SteamLibrary\steamapps\common\Cuphead\Cuphead_Data\Managed\Rewired_Core.dll</HintPath>
+    </Reference>
+
     <Reference Include="UnityEngine">
       <HintPath>E:\SteamLibrary\steamapps\common\Cuphead\Cuphead_Data\Managed\UnityEngine.dll</HintPath>
+    </Reference>
+
+    <Reference Include="UnityEngine.Physics2DModule">
+      <HintPath>E:\SteamLibrary\steamapps\common\Cuphead\Cuphead_Data\Managed\UnityEngine.Physics2DModule.dll</HintPath>
     </Reference>
 
     <Reference Include="UnityEngine.CoreModule">
